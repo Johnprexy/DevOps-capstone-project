@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevOps Capstone Project</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .card {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .button {
+            background-color: #3498db;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .button:hover {
+            background-color: #2980b9;
+        }
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+        .metric-item {
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        #status { margin-top: 20px; }
+        .healthy { color: #27ae60; }
+        .error { color: #e74c3c; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚀 DevOps Capstone Project</h1>
+        <p>Complete CI/CD Pipeline with Monitoring</p>
+    </div>
+
+    <div class="card">
+        <h2>Application Status</h2>
+        <button class="button" onclick="checkHealth()">Check Health</button>
+        <button class="button" onclick="getMetrics()">Get System Metrics</button>
+        <div id="status"></div>
+    </div>
+
+    <div class="card">
+        <h2>Project Features</h2>
+        <ul>
+            <li>✅ Flask Web Application</li>
+            <li>✅ Docker Containerization</li>
+            <li>✅ GitHub Actions CI/CD</li>
+            <li>✅ AWS EC2 Deployment</li>
+            <li>✅ Health Monitoring</li>
+            <li>✅ System Metrics</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2>DevOps Pipeline Status</h2>
+        <p>This application demonstrates a complete DevOps workflow including:</p>
+        <div class="metrics">
+            <div class="metric-item">
+                <strong>Version Control</strong><br>
+                Git & GitHub
+            </div>
+            <div class="metric-item">
+                <strong>Containerization</strong><br>
+                Docker
+            </div>
+            <div class="metric-item">
+                <strong>CI/CD</strong><br>
+                GitHub Actions
+            </div>
+            <div class="metric-item">
+                <strong>Cloud Deployment</strong><br>
+                AWS EC2
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function checkHealth() {
+            try {
+                const response = await fetch('/health');
+                const data = await response.json();
+                document.getElementById('status').innerHTML = `
+                    <div class="card">
+                        <h3 class="healthy">✅ Application Healthy</h3>
+                        <p><strong>Hostname:</strong> ${data.hostname}</p>
+                        <p><strong>Version:</strong> ${data.version}</p>
+                        <p><strong>Timestamp:</strong> ${data.timestamp}</p>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById('status').innerHTML = `
+                    <div class="card">
+                        <h3 class="error">❌ Health Check Failed</h3>
+                        <p>Error: ${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function getMetrics() {
+            try {
+                const response = await fetch('/metrics');
+                const data = await response.json();
+                document.getElementById('status').innerHTML = `
+                    <div class="card">
+                        <h3>📊 System Metrics</h3>
+                        <div class="metrics">
+                            <div class="metric-item">
+                                <strong>CPU Usage</strong><br>
+                                ${data.cpu_usage_percent}%
+                            </div>
+                            <div class="metric-item">
+                                <strong>Memory Usage</strong><br>
+                                ${data.memory_usage_percent}%
+                            </div>
+                            <div class="metric-item">
+                                <strong>Total Memory</strong><br>
+                                ${data.memory_total_gb} GB
+                            </div>
+                            <div class="metric-item">
+                                <strong>Disk Usage</strong><br>
+                                ${data.disk_usage_percent}%
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById('status').innerHTML = `
+                    <div class="card">
+                        <h3 class="error">❌ Metrics Failed</h3>
+                        <p>Error: ${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Auto-check health on page load
+        window.onload = function() {
+            checkHealth();
+        };
+    </script>
+</body>
+</html>

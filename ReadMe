@@ -1,0 +1,328 @@
+# DevOps Capstone Project
+
+A complete end-to-end DevOps pipeline demonstrating modern CI/CD practices, containerization, cloud deployment, and monitoring.
+
+## 🎯 Project Overview
+
+This project showcases a full DevOps workflow by deploying a Python Flask web application through an automated pipeline that includes:
+
+- **Version Control**: Git and GitHub
+- **Containerization**: Docker and Docker Compose
+- **CI/CD**: GitHub Actions
+- **Cloud Deployment**: AWS EC2
+- **Monitoring**: Prometheus and Grafana
+- **Infrastructure as Code**: Terraform (optional)
+
+## 🏗️ Architecture
+
+```
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│   Developer     │    │     GitHub      │    │   GitHub        │
+│   Local Dev     │───▶│   Repository    │───▶│   Actions       │
+└─────────────────┘    └─────────────────┘    └─────────────────┘
+                                                       │
+                                                       ▼
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│   Monitoring    │    │   AWS EC2       │◀───│   Docker Hub    │
+│ Grafana/Prometheus│   │   Production    │    │   Registry      │
+└─────────────────┘    └─────────────────┘    └─────────────────┘
+```
+
+## 🚀 Features
+
+- **Web Application**: Flask-based app with health checks and metrics
+- **Automated Testing**: Unit tests with pytest
+- **Docker Integration**: Multi-stage builds with health checks
+- **CI/CD Pipeline**: Automated build, test, and deployment
+- **Cloud Deployment**: AWS EC2 with auto-scaling ready
+- **Monitoring Stack**: Real-time metrics and dashboards
+- **Security**: Non-root containers, secrets management
+- **Logging**: Centralized logging with rotation
+
+## 📋 Prerequisites
+
+### Required Accounts
+- [GitHub Account](https://github.com) (Free)
+- [Docker Hub Account](https://hub.docker.com) (Free)
+- [AWS Account](https://aws.amazon.com) (Free Tier)
+
+### Required Software
+```bash
+# Install Git
+sudo apt update && sudo apt install git
+
+# Install Docker
+curl -fsSL https://get.docker.com -o get-docker.sh
+sh get-docker.sh
+
+# Install AWS CLI
+curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+unzip awscliv2.zip
+sudo ./aws/install
+
+# Optional: Install Terraform
+wget https://releases.hashicorp.com/terraform/1.6.0/terraform_1.6.0_linux_amd64.zip
+unzip terraform_1.6.0_linux_amd64.zip
+sudo mv terraform /usr/local/bin/
+```
+
+## 🛠️ Quick Start
+
+### 1. Clone and Setup
+```bash
+# Clone the repository
+git clone https://github.com/YOUR_USERNAME/devops-capstone.git
+cd devops-capstone
+
+# Create environment file
+cp .env.example .env
+# Edit .env with your configuration
+```
+
+### 2. Local Development
+```bash
+# Build and run locally
+docker-compose up --build
+
+# Access the application
+open http://localhost:5000
+open http://localhost:3000  # Grafana (admin/admin)
+open http://localhost:9090  # Prometheus
+```
+
+### 3. Run Tests
+```bash
+# Install dependencies
+pip install -r requirements.txt
+pip install pytest
+
+# Run tests
+python -m pytest tests/ -v
+```
+
+## ☁️ AWS Infrastructure Setup
+
+### Option A: Manual EC2 Setup
+
+1. **Create EC2 Instance**
+   ```bash
+   # Launch Ubuntu 20.04 t2.micro instance
+   # Security Group: Allow ports 22, 80, 443, 3000, 9090
+   ```
+
+2. **Setup Instance**
+   ```bash
+   # SSH to instance
+   ssh -i your-key.pem ubuntu@your-ec2-ip
+   
+   # Run setup script
+   curl -fsSL https://raw.githubusercontent.com/YOUR_USERNAME/devops-capstone/main/scripts/setup-ec2.sh | bash
+   ```
+
+### Option B: Terraform Infrastructure
+
+```bash
+cd infrastructure
+
+# Initialize Terraform
+terraform init
+
+# Plan deployment
+terraform plan
+
+# Apply infrastructure
+terraform apply
+
+# Get outputs
+terraform output
+```
+
+## 🔧 CI/CD Pipeline Setup
+
+### 1. GitHub Secrets Configuration
+
+Add these secrets to your GitHub repository (`Settings > Secrets and variables > Actions`):
+
+```bash
+DOCKER_USERNAME=your-docker-hub-username
+DOCKER_PASSWORD=your-docker-hub-password
+AWS_ACCESS_KEY_ID=your-aws-access-key
+AWS_SECRET_ACCESS_KEY=your-aws-secret-key
+EC2_HOST=your-ec2-public-ip
+EC2_PRIVATE_KEY=your-private-key-content
+```
+
+### 2. Trigger Deployment
+
+```bash
+# Push to main branch triggers deployment
+git add .
+git commit -m "Deploy application"
+git push origin main
+```
+
+### 3. Monitor Deployment
+
+- **GitHub Actions**: Check workflow status in GitHub
+- **Application**: `http://your-ec2-ip`
+- **Grafana**: `http://your-ec2-ip:3000`
+- **Prometheus**: `http://your-ec2-ip:9090`
+
+## 📊 Monitoring and Observability
+
+### Application Metrics
+- **Health Endpoint**: `/health` - Application status
+- **Metrics Endpoint**: `/metrics` - System metrics
+- **Custom Metrics**: CPU, Memory, Disk usage
+
+### Grafana Dashboards
+- **System Overview**: CPU, Memory, Disk usage
+- **Application Health**: Response times, error rates
+- **Docker Metrics**: Container performance
+
+### Prometheus Targets
+- Application metrics scraping
+- Node exporter for system metrics
+- Docker metrics collection
+
+## 🔍 Troubleshooting
+
+### Common Issues
+
+**1. Docker Build Fails**
+```bash
+# Check Docker daemon
+sudo systemctl status docker
+
+# Clean Docker cache
+docker system prune -a
+```
+
+**2. Deployment Fails**
+```bash
+# Check GitHub Actions logs
+# Verify EC2 instance status
+aws ec2 describe-instances --instance-ids i-your-instance-id
+
+# SSH to EC2 and check logs
+ssh -i your-key.pem ubuntu@your-ec2-ip
+docker logs devops-capstone
+```
+
+**3. Application Not Accessible**
+```bash
+# Check security groups
+# Verify port forwarding
+# Check container status
+docker ps
+```
+
+**4. Monitoring Issues**
+```bash
+# Restart monitoring stack
+docker-compose restart prometheus grafana
+
+# Check Prometheus targets
+curl http://localhost:9090/api/v1/targets
+```
+
+### Useful Commands
+
+```bash
+# Application Management
+docker logs devops-capstone              # View logs
+docker exec -it devops-capstone bash     # Access container
+docker restart devops-capstone           # Restart app
+
+# System Monitoring
+htop                                      # System resources
+df -h                                     # Disk usage
+free -m                                   # Memory usage
+
+# Network Troubleshooting
+netstat -tlnp                            # Check ports
+curl -I http://localhost/health          # Test health endpoint
+```
+
+## 📚 Learning Objectives
+
+By completing this project, students will have hands-on experience with:
+
+### 1. Version Control
+- Git workflow and branching strategies
+- GitHub collaboration features
+- Code review processes
+
+### 2. Containerization
+- Docker fundamentals and best practices
+- Multi-stage builds and optimization
+- Container security and health checks
+
+### 3. CI/CD Pipelines
+- GitHub Actions workflow creation
+- Automated testing and deployment
+- Secret management and security
+
+### 4. Cloud Infrastructure
+- AWS EC2 instance management
+- Security groups and networking
+- Infrastructure as Code with Terraform
+
+### 5. Monitoring and Observability
+- Prometheus metrics collection
+- Grafana dashboard creation
+- Log aggregation and analysis
+
+### 6. DevOps Best Practices
+- Infrastructure as Code principles
+- Automated testing strategies
+- Deployment automation
+- Security considerations
+
+## 🎓 Extension Ideas
+
+### Beginner Extensions
+- Add more unit tests and integration tests
+- Implement different environments (dev, staging, prod)
+- Add SSL/TLS certificates with Let's Encrypt
+- Create custom Grafana dashboards
+
+### Intermediate Extensions
+- Implement blue-green deployments
+- Add database integration (PostgreSQL)
+- Set up log aggregation with ELK stack
+- Implement configuration management with Ansible
+
+### Advanced Extensions
+- Migrate to Kubernetes with EKS
+- Implement GitOps with ArgoCD
+- Add security scanning with Trivy
+- Implement chaos engineering tests
+- Set up multi-region deployment
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests for new functionality
+5. Submit a pull request
+
+## 📄 License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+## 🙏 Acknowledgments
+
+- Flask web framework
+- Docker containerization platform
+- GitHub Actions CI/CD
+- AWS cloud services
+- Prometheus and Grafana monitoring
+- Open source community
+
+---
+
+**Happy Learning! 🚀**
+
+For questions or support, please open an issue in the GitHub repository.
